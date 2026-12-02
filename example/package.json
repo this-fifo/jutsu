@@ -6,10 +6,10 @@
   "private": true,
   "dependencies": {
     "prop-types": "^15.7.2",
-    "react": "link:../node_modules/react",
-    "react-dom": "^17.0.0",
-    "react-scripts": "^3.4.3",
-    "react-jutsu": "link:.."
+    "react": "file:../node_modules/react",
+    "react-dom": "file:../node_modules/react-dom",
+    "react-scripts": "^5.0.1",
+    "react-jutsu": "file:.."
   },
   "scripts": {
     "start": "react-scripts start",

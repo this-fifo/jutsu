@@ -13,6 +13,34 @@ const App = () => {
     if (room && name) setCall(true)
   }
 
+  // Optional: Advanced configuration for better Chrome compatibility
+  // Uncomment and customize based on your needs
+  //
+  // Note: Chrome may have issues with 3+ participants in P2P mode.
+  // For production use with Chrome, consider these settings:
+  //
+  // const jitsiConfig = {
+  //   // Optimize P2P settings for Chrome
+  //   p2p: {
+  //     enabled: true,
+  //     iceTransportPolicy: 'all'  // Use both TURN and STUN servers
+  //   },
+  //   // Limit video streams to improve performance
+  //   channelLastN: 4,  // Max number of video streams to receive
+  //   // Reduce video resolution to improve stability
+  //   resolution: 480,
+  //   // Additional helpful settings:
+  //   // startWithAudioMuted: false,
+  //   // startWithVideoMuted: false,
+  //   // disableDeepLinking: true
+  // }
+  //
+  // Then pass to Jutsu component:
+  // <Jutsu configOverwrite={jitsiConfig} ... />
+  //
+  // See: https://github.com/jitsi/jitsi-meet/blob/master/config.js
+  // See: https://github.com/this-fifo/jutsu/issues/135
+
   return (
     <div>
       <h2>&lt;Jutsu /&gt; Demo !</h2>
@@ -22,7 +50,9 @@ const App = () => {
         password={password}
         displayName={name}
         onMeetingEnd={() => console.log('Meeting has ended')}
-        loadingComponent={<p>ʕ •ᴥ•ʔ jitsi is loading ...</p>} />)
+        loadingComponent={<p>ʕ •ᴥ•ʔ jitsi is loading ...</p>}
+        // Add configOverwrite here if needed (see comments above)
+      />)
         : (
           <form>
             <input id='room' type='text' placeholder='Room' value={room} onChange={(e) => setRoom(e.target.value)} />

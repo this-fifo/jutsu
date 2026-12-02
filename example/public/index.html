@@ -16,6 +16,29 @@
     </noscript>
 
     <div id="root"></div>
+
+    <!--
+      IMPORTANT: Jitsi External API Script
+
+      This example loads external_api.js from meet.jit.si for demonstration purposes only.
+
+      FOR PRODUCTION APPLICATIONS:
+      - DO NOT use meet.jit.si's external_api.js in production
+      - Self-host the external_api.js file from your own Jitsi Meet instance
+      - Download from: https://github.com/jitsi/jitsi-meet/blob/master/external_api.js
+      - Or serve from your own Jitsi Meet deployment
+
+      Why self-host?
+      - meet.jit.si is a free public service with no SLA guarantees
+      - External_api.js may be updated without notice, potentially breaking your app
+      - Production apps should control their dependencies
+      - Better performance and reliability with your own hosting
+
+      Example for production:
+      <script src="https://your-jitsi-domain.com/external_api.js"></script>
+
+      See: https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe/
+    -->
     <script src='https://meet.jit.si/external_api.js'></script>
   </body>
 </html>

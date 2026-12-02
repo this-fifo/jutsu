@@ -5,10 +5,19 @@
 
 [![NPM](https://img.shields.io/npm/v/react-jutsu.svg)](https://www.npmjs.com/package/react-jutsu)
 
+## Requirements
+
+- **React**: 18.0.0 or higher
+- **Node.js**: 18.0.0 or higher
+
 ## Install
 
 ```bash
 yarn add react-jutsu
+# or
+npm install react-jutsu
+# or
+bun add react-jutsu
 ```
 
 ## Add the Jitsi Meet API js file to the html body
@@ -19,7 +28,13 @@ yarn add react-jutsu
 </body>
 ```
 
-> You can choose to load the script another way, the hook will return an error until the jitsi API is available in `window` scope.
+> **⚠️ IMPORTANT**: `meet.jit.si` is for **testing and development only**. For production applications, you **must** self-host the `external_api.js` file from your own Jitsi Meet instance or use [Jitsi as a Service (JaaS)](https://jaas.8x8.vc/). See the [Jitsi handbook](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-iframe/) for deployment guidance.
+
+> You can load the script another way; the hook will return an error until the jitsi API is available in `window` scope.
+
+## TypeScript Support
+
+react-jutsu v4.0.0+ is written in TypeScript and includes full type definitions. TypeScript users get automatic type checking and IDE autocomplete for all props and API methods. JavaScript users are unaffected and can continue using the library normally.
 
 ## Two options
 > You can use the provided component for simple scenarios or the hook for access to the jitsi meet api
@@ -191,6 +206,138 @@ Callback function to be called with the jitsi API client when instantiated.
 ### any other prop
 Any other prop passed to the component will be passed to jitsi API constructor as part of the `options` parameter.
 > For instance: `jwt`, `devices`, `userInfo`
+
+## Troubleshooting
+
+### Chrome Issues with 3+ Participants
+
+Some users have reported that video/audio stops working in Chrome when more than two participants join a meeting ([#135](https://github.com/this-fifo/jutsu/issues/135)). This is typically related to the transition from peer-to-peer (P2P) mode to Jitsi Videobridge (JVB) mode.
+
+**To diagnose:**
+
+Try disabling P2P mode:
+```jsx
+<Jutsu
+  roomName="myroom"
+  displayName="John Doe"
+  configOverwrite={{
+    p2p: { enabled: false }
+  }}
+/>
+```
+
+**For better Chrome compatibility:**
+
+```jsx
+<Jutsu
+  roomName="myroom"
+  displayName="John Doe"
+  configOverwrite={{
+    p2p: {
+      enabled: true,
+      iceTransportPolicy: 'all',
+    },
+    channelLastN: 4,
+    resolution: 480,
+    enableLayerSuspension: true,
+  }}
+/>
+```
+
+**What these settings do:**
+- `p2p.iceTransportPolicy: 'all'`: Uses both TURN and STUN servers for connection
+- `channelLastN: 4`: Limits the number of simultaneous video streams
+- `resolution: 480`: Reduces maximum video resolution to decrease bandwidth
+- `enableLayerSuspension: true`: Suspends unused video layers to optimize performance
+
+For more configuration options, see the [Jitsi Meet configuration reference](https://jitsi.github.io/handbook/docs/dev-guide/dev-guide-configuration/).
+
+## Configuration Examples
+
+### Production Stability Settings
+
+For better stability in production environments with multiple participants:
+
+```jsx
+<Jutsu
+  roomName="production-meeting"
+  displayName="User Name"
+  configOverwrite={{
+    // Limit video streams for performance
+    channelLastN: 4,
+    startLastN: 1,
+
+    // Resource optimization
+    enableLayerSuspension: true,
+    resolution: 720,
+
+    // P2P settings
+    p2p: {
+      enabled: true,
+      backToP2PDelay: 5,
+      iceTransportPolicy: 'all',
+    },
+
+    // Start with muted audio for large meetings
+    startWithAudioMuted: false,
+    startVideoMuted: 10, // First 10 participants unmuted
+  }}
+/>
+```
+
+### Custom Domain (Self-Hosted Jitsi)
+
+```jsx
+<Jutsu
+  domain="jitsi.yourdomain.com"
+  roomName="secure-meeting"
+  jwt="your-jwt-token"
+  configOverwrite={{
+    // Your custom configuration
+  }}
+/>
+```
+
+### With JWT Authentication
+
+```jsx
+<Jutsu
+  roomName="secure-meeting"
+  jwt="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  userInfo={{
+    email: "user@example.com",
+    displayName: "John Doe",
+    avatarUrl: "https://example.com/avatar.jpg",
+  }}
+/>
+```
+
+## Migrating from v3.x to v4.x
+
+### Breaking Changes
+
+1. **React 18+ Required**: Minimum React version is now 18.0.0
+2. **Node 18+ Required**: Minimum Node.js version is now 18.0.0
+3. **TypeScript Rewrite**: Library is now written in TypeScript (consumers unaffected)
+
+### No Code Changes Required
+
+The public API remains unchanged. If you meet the version requirements, your existing code will work as-is:
+
+```jsx
+// This still works exactly the same in v4.0.0
+<Jutsu
+  roomName="myroom"
+  displayName="John Doe"
+  onMeetingEnd={() => console.log('Meeting ended')}
+/>
+```
+
+### Upgrading
+
+1. Ensure you're using React 18+: `npm install react@18 react-dom@18`
+2. Ensure you're using Node 18+
+3. Update react-jutsu: `npm install react-jutsu@latest`
 
 ## License
 
